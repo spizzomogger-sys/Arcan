@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#06110e">
 <title>ARCAN AI</title>
 
-<style>
+
 *{box-sizing:border-box}
 body{
  margin:0;
