@@ -141,5 +141,5 @@ document.getElementById("voice").onclick=()=>{
  recognition.start();
 };
 </script>
-</body>
+</body><script src="script.js"></script>
 </html>
