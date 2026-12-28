@@ -1,0 +1,97 @@
+
+const chat = document.getElementById("chat");
+const input = document.getElementById("prompt");
+const sendButton = document.getElementById("send");
+const voiceButton = document.getElementById("voice");
+
+function addMessage(text, type) {
+  const message = document.createElement("div");
+  message.className = "message " + type;
+  message.textContent =
+    (type === "user" ? "TU: " : "ARCAN: ") + text;
+
+  chat.appendChild(message);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "it-IT";
+  speech.rate = 1;
+  speech.pitch = 1;
+
+  window.speechSynthesis.speak(speech);
+}
+
+function respond(text) {
+  const lower = text.toLowerCase();
+  let answer;
+
+  if (lower.includes("ciao")) {
+    answer = "Ciao! Sono ARCAN, il tuo assistente personale.";
+  } else if (lower.includes("come ti chiami")) {
+    answer = "Mi chiamo ARCAN. Sono il tuo assistente virtuale.";
+  } else if (lower.includes("che cosa sai fare")) {
+    answer = "Posso conversare, ricevere comandi vocali e leggere le risposte.";
+  } else if (lower.includes("ora") || lower.includes("orario")) {
+    answer = "Sono le " + new Date().toLocaleTimeString("it-IT") + ".";
+  } else if (lower.includes("data") || lower.includes("giorno")) {
+    answer = "Oggi è " + new Date().toLocaleDateString("it-IT") + ".";
+  } else if (lower.includes("grazie")) {
+    answer = "È un piacere aiutarti!";
+  } else {
+    answer = "Ho ricevuto il tuo messaggio. Il collegamento al modello AI sarà aggiunto nella prossima fase.";
+  }
+
+  addMessage(answer, "bot");
+  speak(answer);
+}
+
+function sendMessage() {
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  addMessage(text, "user");
+  input.value = "";
+  respond(text);
+}
+
+sendButton.addEventListener("click", sendMessage);
+
+input.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") sendMessage();
+});
+
+voiceButton.addEventListener("click", function() {
+  const Recognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!Recognition) {
+    addMessage(
+      "Il riconoscimento vocale non è supportato da questo browser.",
+      "bot"
+    );
+    return;
+  }
+
+  const recognition = new Recognition();
+  recognition.lang = "it-IT";
+  recognition.interimResults = false;
+
+  recognition.onresult = function(event) {
+    input.value = event.results[0][0].transcript;
+    sendMessage();
+  };
+
+  recognition.onerror = function() {
+    addMessage("Non sono riuscito a riconoscere la voce.", "bot");
+  };
+
+  recognition.start();
+});
