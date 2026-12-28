@@ -1,0 +1,285 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050b09">
+<title>ARCAN AI</title>
+
+<style>
+:root{
+ --bg:#050b09;
+ --panel:#0b1712;
+ --green:#42ffa1;
+ --muted:#779687;
+ --border:#1b3d2c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ background:var(--bg);
+ color:#eafff2;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+}
+header{
+ height:70px;
+ padding:0 20px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ border-bottom:1px solid var(--border);
+}
+.logo{
+ color:var(--green);
+ font-size:23px;
+ font-weight:bold;
+ letter-spacing:5px;
+}
+.status{font-size:10px;color:var(--green)}
+main{
+ width:100%;
+ max-width:750px;
+ margin:auto;
+ padding:22px 17px;
+ text-align:center;
+}
+.orb{
+ width:155px;height:155px;
+ margin:35px auto 25px;
+ border-radius:50%;
+ background:radial-gradient(circle,#d0ffe5 0%,#42ffa1 15%,#087e4b 48%,#03150c 76%);
+ box-shadow:0 0 35px #20e78a,0 0 100px #087e4b;
+ animation:pulse 3s infinite alternate;
+}
+@keyframes pulse{
+ from{transform:scale(.96);filter:brightness(.85)}
+ to{transform:scale(1.05);filter:brightness(1.2)}
+}
+h1{font-size:30px;letter-spacing:8px}
+.subtitle{color:var(--muted);font-size:13px;margin-top:10px}
+.system{
+ display:inline-block;
+ margin-top:17px;
+ padding:8px 13px;
+ border:1px solid var(--border);
+ border-radius:30px;
+ color:var(--green);
+ font-size:10px;
+ letter-spacing:1px;
+}
+#chat{
+ height:310px;
+ overflow-y:auto;
+ text-align:left;
+ background:var(--panel);
+ border:1px solid var(--border);
+ border-radius:17px;
+ padding:16px;
+ margin-top:28px;
+}
+.message{
+ padding:12px 14px;
+ margin:10px 0;
+ border-radius:12px;
+ line-height:1.5;
+ overflow-wrap:anywhere;
+}
+.bot{background:#10241a;color:#eafff2}
+.user{background:#12432d;color:#baffd8;text-align:right}
+.controls{display:flex;gap:8px;margin-top:12px}
+input{
+ min-width:0;
+ flex:1;
+ padding:15px;
+ border:1px solid var(--border);
+ border-radius:12px;
+ background:#102019;
+ color:white;
+ outline:none;
+}
+button{
+ border:1px solid #287b50;
+ background:#12633c;
+ color:white;
+ border-radius:12px;
+ padding:13px 15px;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:active{opacity:.7}
+.voice{width:100%;margin-top:12px;padding:16px}
+.tools{
+ display:flex;
+ gap:9px;
+ margin-top:12px;
+}
+.tools button{
+ flex:1;
+ background:#101c16;
+ border-color:var(--border);
+ font-size:11px;
+}
+footer{
+ padding:25px;
+ color:#547363;
+ text-align:center;
+ font-size:10px;
+ letter-spacing:2px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">ARCAN</div>
+ <div class="status">● SYSTEM ONLINE</div>
+</header>
+
+<main>
+
+ <div class="orb"></div>
+
+ <h1>ARCAN AI</h1>
+ <p class="subtitle">Il tuo assistente personale intelligente</p>
+
+ <div class="system">PERSONAL AI INTERFACE · V1.0</div>
+
+ <div id="chat">
+  <div class="message bot">
+   Ciao! Sono ARCAN. Sono pronto ad aiutarti.
+  </div>
+ </div>
+
+ <div class="controls">
+  <input id="prompt" placeholder="Scrivi un messaggio...">
+  <button id="send">INVIA</button>
+ </div>
+
+ <button class="voice" id="voice">
+  🎙 PARLA CON ARCAN
+ </button>
+
+ <div class="tools">
+  <button id="sound">🔊 VOCE ON</button>
+  <button id="clear">CANCELLA CHAT</button>
+ </div>
+
+</main>
+
+<footer>
+ ARCAN AI · PERSONAL ASSISTANT · 2026
+</footer>
+
+<script>
+const chat=document.getElementById("chat");
+const input=document.getElementById("prompt");
+
+let soundEnabled=true;
+
+function addMessage(text,type){
+ const div=document.createElement("div");
+ div.className="message "+type;
+ div.textContent=text;
+ chat.appendChild(div);
+ chat.scrollTop=chat.scrollHeight;
+}
+
+function speak(text){
+ if(!soundEnabled || !window.speechSynthesis)return;
+ speechSynthesis.cancel();
+ const speech=new SpeechSynthesisUtterance(text);
+ speech.lang="it-IT";
+ speech.rate=1;
+ speech.pitch=1;
+ speechSynthesis.speak(speech);
+}
+
+function getResponse(text){
+ const t=text.toLowerCase();
+
+ if(t.includes("ciao"))
+  return "Ciao! Come posso aiutarti oggi?";
+
+ if(t.includes("come ti chiami"))
+  return "Mi chiamo ARCAN, il tuo assistente personale.";
+
+ if(t.includes("chi sei"))
+  return "Sono ARCAN, un assistente virtuale in fase di sviluppo.";
+
+ if(t.includes("cosa sai fare"))
+  return "Posso gestire questa chat, rispondere a semplici comandi e utilizzare la voce del dispositivo.";
+
+ if(t.includes("ora")||t.includes("orario"))
+  return "Sono le "+new Date().toLocaleTimeString("it-IT");
+
+ if(t.includes("data")||t.includes("giorno"))
+  return "Oggi è "+new Date().toLocaleDateString("it-IT");
+
+ if(t.includes("grazie"))
+  return "Prego! Sono qui per aiutarti.";
+
+ if(t.includes("aiuto"))
+  return "Scrivimi una domanda o usa il pulsante del microfono.";
+
+ return "Ho ricevuto il tuo messaggio. Il collegamento al modello di intelligenza artificiale sarà attivato in una prossima versione.";
+}
+
+function sendMessage(){
+ const text=input.value.trim();
+ if(!text)return;
+
+ addMessage("TU: "+text,"user");
+ input.value="";
+
+ const answer=getResponse(text);
+ addMessage("ARCAN: "+answer,"bot");
+ speak(answer);
+}
+
+document.getElementById("send").onclick=sendMessage;
+
+input.addEventListener("keydown",function(e){
+ if(e.key==="Enter")sendMessage();
+});
+
+document.getElementById("voice").onclick=function(){
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+
+ if(!Recognition){
+  addMessage("ARCAN: Riconoscimento vocale non disponibile in questo browser.","bot");
+  return;
+ }
+
+ const recognition=new Recognition();
+ recognition.lang="it-IT";
+
+ recognition.onresult=function(e){
+  input.value=e.results[0][0].transcript;
+  sendMessage();
+ };
+
+ recognition.onerror=function(){
+  addMessage("ARCAN: Non riesco a riconoscere la voce. Riprova.","bot");
+ };
+
+ recognition.start();
+};
+
+document.getElementById("sound").onclick=function(){
+ soundEnabled=!soundEnabled;
+ this.textContent=soundEnabled?"🔊 VOCE ON":"🔇 VOCE OFF";
+ if(!soundEnabled && window.speechSynthesis){
+  speechSynthesis.cancel();
+ }
+};
+
+document.getElementById("clear").onclick=function(){
+ chat.innerHTML="";
+ addMessage("ARCAN: Chat azzerata. Sono pronto.","bot");
+};
+</script>
+
+</body>
+</html>
